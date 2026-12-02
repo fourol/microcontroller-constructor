@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КС54 · Конструктор микроконтроллеров</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="reference-theme.css">
+  <script src="app.js" defer></script>
+  <script src="learning.js" defer></script>
+  <script src="assignments.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="КС54">
+      <div>
+        <strong>Конструктор микроконтроллеров</strong>
+        <small>КС54 · Мастерская ИС</small>
+      </div>
+    </div>
+    <nav class="editor-tabs" aria-label="Раздел редактора"><button id="viewCircuit" aria-pressed="true">Схема</button><button id="viewProgram" aria-pressed="false">Программа</button></nav>
+    <div class="header-actions">
+      <button id="viewGuide" aria-pressed="false">Практикум</button>
+      <button id="themeToggle" type="button" aria-pressed="false">Тёмная тема</button>
+      <button id="run" type="button">▶ Запустить</button>
+      <button id="stop" type="button" disabled>■ Стоп</button>
+      <button id="reset" type="button">↺ Сбросить всё</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="palette-sidebar">
+      <div class="component-library">
+      <h2>Компоненты</h2>
+      <p>Перетащи на схему или нажми.</p>
+      <input id="partSearch" type="search" placeholder="Поиск компонентов…" aria-label="Поиск компонентов">
+      <div id="parts"></div><button id="batteryExample" type="button" title="Заменить текущую схему примером с батарейкой">Собрать пример с батарейкой</button><p id="searchEmpty" hidden>Компоненты не найдены.</p>
+
+      </div>
+      <h2 class="block-heading">Блоки программы</h2>
+      <p>Перетащи на холст программы или нажми.</p>
+      <div id="blocks" class="cb-palette-col" aria-label="Палитра блоков программы"></div>
+    </aside>
+
+    <div class="work">
+      <section>
+        <div class="section-head">
+          <h2>Моя первая схема <small> / Arduino Uno</small></h2>
+          <span>Выбери контакт платы, затем контакт модуля.</span>
+        </div>
+        <div class="board-scroll" tabindex="0" aria-label="Схема, с горизонтальной прокруткой на узком экране">
+          <div id="board" aria-label="Холст схемы">
+            <canvas id="wires" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="program-section">
+        <div class="section-head">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2>Программа</h2>
+            <label class="repeat-toggle"><input id="repeat" type="checkbox" checked> Повторять цикл (loop)</label>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button id="openLearning" type="button" class="btn-sm-action">🎓 Обучение блокам</button>
+            <button id="btnClearProgram" type="button" class="btn-sm-action" title="Удалить все блоки программы">↺ Очистить блоки</button>
+          </div>
+        </div>
+
+        <details class="program-help">
+          <summary>Как пользоваться блоками</summary>
+          <p>В блоках «Включить» и «Выключить» выбери D8, D9 или D13. Подключи анод светодиода к этому контакту, катод — к GND. D2 оставлен для кнопки. В заданиях выбирай D13.</p>
+          <ol>
+            <li><b>Подготовь схему.</b> Во вкладке «Схема» добавь Uno и светодиод: D13 подключи к аноду, GND — к катоду. Блоки выполняются на Uno.</li>
+            <li><b>Добавь команды.</b> Нажми «Корень», затем блок слева — он появится в конце программы. Можно перетащить блок сразу в нужное место. Команды выполняются сверху вниз.</li>
+            <li><b>Настрой значения.</b> В белых полях задаются пауза в миллисекундах (1000 мс = 1 секунда) и число повторений.</li>
+            <li><b>Собери ветки.</b> В условии или цикле выбери «+ Внутрь» либо «+ В Иначе», затем добавляй команды. «Корень» возвращает вставку в основную последовательность.</li>
+            <li><b>Измени порядок.</b> Тащи за ⋮⋮ или используй ↑ и ↓. Кнопка ↳ вкладывает блок в предыдущее условие или цикл, ↰ выносит наружу, × удаляет.</li>
+            <li><b>Запусти.</b> Нажми «Запустить». С галочкой «Повторять цикл» программа повторяется, без неё выполняется один раз. Для редактирования нажми «Стоп».</li>
+          </ol>
+          <div class="program-help-example"><b>Первый пример: мигание</b><p>Добавь по порядку: «Включить D13», «Ждать» 500 мс, «Выключить D13», «Ждать» 500 мс. Оставь повторение включённым и запусти.</p></div>
+          <p><b>Кнопка:</b> подключи SIG к D2, GND к GND Uno. Блок «Если кнопка D2 нажата» выполняет ветку «То», пока кнопка удерживается, иначе — «Иначе».</p>
+          <p>Потенциометр: VCC → 5V, GND → GND, SIG → A0. Для датчика света подключи AO → A0 или A1. Блок «Если аналоговый вход» сравнивает показание 0–1023 с порогом. Например, A0 > 512: в «То» включи свет, в «Иначе» выключи. Включи повторение. Числа и ползунки меняются колёсиком; Shift ускоряет изменение в 10 раз. Серво пока управляется тестовым ползунком. Код Arduino ниже обновляется по мере сборки программы.</p>
+        </details>
+
+        <div class="cb-helper-bar">
+          <span>Перетаскивайте блоки за <b>⋮⋮</b>, меняйте порядок (↑ ↓) или вкладывайте внутрь ветки (↳ ↰).</span>
+          <span id="cbTargetIndicator" class="cb-target-status">🎯 Вставка: в основу программы</span>
+        </div>
+
+        <div class="program-workspace">
+          <div class="cb-canvas" id="cbCanvasArea">
+            <div class="cb-hat-block">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span>когда ⚑ запущена</span>
+                <span class="cb-hat-sig" id="cbHatSig">void loop()</span>
+              </div>
+              <button type="button" class="cb-target-pill active" id="root-list" title="Вставлять новые блоки в основу программы">🎯 Корень</button>
+            </div>
+            <ol id="program" class="cb-list" aria-label="Последовательность блоков"></ol>
+          </div>
+
+          <div class="cb-preview-wrap">
+            <div class="cb-preview-head">
+              <span>⚡ Сгенерированный код Arduino C++</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="cbPreviewBadge">Синхронизировано</span>
+                <button type="button" id="btnCopyArduinoCode" class="cb-copy-btn" title="Скопировать код Arduino C++">Копировать</button>
+              </div>
+            </div>
+            <pre id="code" class="cb-preview-pre"></pre>
+          </div>
+        </div>
+
+
+      </section>
+    </div>
+
+<aside class="guide assignments-panel" id="assignmentsPanel" aria-labelledby="assignmentsTitle">
+  <div class="learn-head"><h2 id="assignmentsTitle">Практикум · первые шаги</h2></div>
+  <div class="learn-content">
+    <label for="assignmentSelect">Выбери задание</label>
+    <select id="assignmentSelect"><option value="0">1. Зажги светодиод</option><option value="1">2. Мигающий маячок</option><option value="2">3. Свет по кнопке</option></select>
+    <article id="assignmentBrief"></article>
+    <p>Проверяется текущая схема и поведение блоков в учебной модели. После изменений нажми «Проверить» снова.</p>
+    <div id="assignmentResults" role="status" aria-live="polite"></div>
+  </div>
+  <div class="learn-footer"><button id="assignmentWork">К блокам программы</button><button id="checkAssignment">Проверить задание</button><button id="nextAssignment" hidden>Следующее задание</button></div>
+</aside>
+  </main>
+  <footer class="editor-footer"><span id="status" role="status">Добавь плату и светодиод.</span><span>Перемещение — за название · Удаление провода — кликом</span></footer>
+<dialog id="learningDialog" aria-labelledby="learningTitle">
+    <div class="learn-head"><h2 id="learningTitle">Учимся собирать программы</h2><button id="closeLearning" aria-label="Закрыть обучение">×</button></div>
+    <nav class="learn-tabs" aria-label="Разделы обучения">
+      <button data-lesson="start" aria-pressed="true">С чего начать</button><button data-lesson="blocks" aria-pressed="false">Словарь блоков</button><button data-lesson="examples" aria-pressed="false">Примеры</button><button data-lesson="errors" aria-pressed="false">Что не работает?</button>
+    </nav>
+    <div id="lessonContent" class="learn-content"></div>
+    <div class="learn-footer"><button id="startTour">Начать тур по экрану</button><button id="finishLearning">Понятно, попробую!</button></div>
+  </dialog>
+  <section id="learningTour" class="learn-tour" role="dialog" aria-modal="false" aria-labelledby="tourTitle" hidden>
+    <div class="learn-head"><span id="tourProgress"></span><button id="closeTour" aria-label="Закрыть тур">×</button></div>
+    <h2 id="tourTitle" tabindex="-1"></h2><p id="tourText"></p>
+    <div class="learn-footer"><button id="prevTour">Назад</button><button id="nextTour">Далее</button></div>
+  </section>
+
+</body>
+</html>
