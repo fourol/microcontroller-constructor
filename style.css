@@ -1244,3 +1244,6 @@ body[data-view="program"] .cb-hat-block { font-size: 17px; }
 }
 
 #board.over-wire { cursor: pointer; }
+
+body[data-view="program"] .cb-input.condition-kind, .cb-input.condition-kind { width: auto; max-width: 100%; min-width: 180px; }
+.cb-hex-cond { flex-wrap: wrap; row-gap: 8px; }

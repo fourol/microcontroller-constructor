@@ -11,7 +11,7 @@ const blockMeta = {
   low:       { palClass: 'cb-pal-stmt',   cbClass: 'cb-stmt',   palLabel: '🔌 Выключить пин',              title: 'Подать LOW на выбранный пин' },
   wait:      { palClass: 'cb-pal-var',    cbClass: 'cb-var',    palLabel: '⏱ Ждать (мс)',                  title: 'Сделать паузу (delay)' },
   analog: { palClass: 'cb-pal-if', cbClass: 'cb-if', palLabel: 'Если аналоговый вход…', title: 'Сравнить показание A0 или A1 с порогом' },
-  condition: { palClass: 'cb-pal-if',     cbClass: 'cb-if',     palLabel: 'Если <кнопка D2 нажата>, то',   title: 'Проверить нажатие кнопки на пине D2' },
+  condition: { palClass: 'cb-pal-if',     cbClass: 'cb-if',     palLabel: 'Если… то… иначе',   title: 'Выбрать проверку кнопки или аналогового входа внутри блока' },
   loop:      { palClass: 'cb-pal-for',    cbClass: 'cb-for',    palLabel: 'Повторить (раз)',               title: 'Повторить вложенные блоки несколько раз' },
 };
 
@@ -917,6 +917,19 @@ function drawList(container, list, parentBlock = null) {
     } else if (['condition', 'analog'].includes(block.type)) {
       const hex = document.createElement('span');
       hex.className = 'cb-hex-cond';
+      const conditionKind = document.createElement('select');
+      conditionKind.className = 'cb-input condition-kind';
+      conditionKind.setAttribute('aria-label', 'Что проверять в условии');
+      for (const [value, label] of [['condition', 'Кнопка D2 нажата'], ['analog', 'Аналоговый вход']]) {
+        const option = document.createElement('option'); option.value = value; option.textContent = label; conditionKind.append(option);
+      }
+      conditionKind.value = block.type;
+      conditionKind.disabled = Boolean(controller);
+      conditionKind.addEventListener('change', () => {
+        block.type = conditionKind.value;
+        renderProgram();
+      });
+      hex.append(conditionKind);
       if (block.type === 'analog') {
         const pin = document.createElement('select');
         for (const value of ['a0', 'a1']) { const option = document.createElement('option'); option.value = value; option.textContent = value.toUpperCase(); pin.append(option); }
@@ -932,7 +945,7 @@ function drawList(container, list, parentBlock = null) {
         operator.onchange = () => { block.operator = operator.value; previewCode(); };
         threshold.onchange = () => { block.threshold = Math.max(0, Math.min(1023, Math.round(threshold.valueAsNumber || 0))); threshold.value = block.threshold; previewCode(); };
         hex.append(pin, operator, threshold);
-      } else hex.textContent = 'кнопка D2 нажата';
+      }
       slots.append(
         'если',
         hex,
@@ -1250,6 +1263,7 @@ byId('root-list').onclick = () => setInsertDestination(blocks);
 source('parts', 'key', 'Кнопка вызова');
 source('parts', 'led', 'Модуль светодиода');
 for (const [key, meta] of Object.entries(blockMeta)) {
+  if (key === 'analog') continue; // Existing analog blocks remain compatible.
   source('blocks', key, meta.palLabel, meta);
 }
 renderProgram();
