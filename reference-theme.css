@@ -343,3 +343,30 @@ body.practice-open[data-view="program"] main { grid-template-columns: 260px minm
   body.practice-open main, body.practice-open[data-view="program"] main { display: block; overflow-y: auto; }
   body.practice-open aside.assignments-panel { max-height: none; }
 }
+
+.assignment-help { margin: 12px 0; padding: 14px; border: 1px solid var(--wire-char); border-radius: 8px; background: var(--bg-panel); color: var(--text); }
+.assignment-help h3 { margin-top: 0; }
+.assignment-help p { line-height: 1.6; }
+.assignment-help button { white-space: normal; background: var(--bg-node); color: var(--text); border-color: var(--border-node); }
+
+/* Large, stable targets appear in every populated branch during block dragging. */
+.cb-insertion-zone { display: none; }
+.cb-drag-active .cb-insertion-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin: 4px 0;
+  border: 2px dashed var(--border-node);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.cb-drag-active .cb-insertion-zone.drag-over-insert {
+  border-color: var(--wire-char);
+  background: var(--chip-hover-bg);
+  color: var(--wire-char);
+}

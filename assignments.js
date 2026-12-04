@@ -113,7 +113,9 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
   }
   document.addEventListener('visibilitychange', pauseHiddenSolution);
   new MutationObserver(pauseHiddenSolution).observe(document.body, {attributes:true, attributeFilter:['class']});
-  function refresh() { stopSolution(); get('assignmentBrief').innerHTML = renderTaskGuide(Number(get('assignmentSelect').value)); get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
+  let hintLevel = 0;
+  let lastProblem = '';
+  function refresh() { hintLevel = 0; lastProblem = ''; stopSolution(); get('assignmentBrief').innerHTML = renderTaskGuide(Number(get('assignmentSelect').value)); get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
   get('assignmentWork').onclick = () => get('viewProgram').click();
 
   refresh();
@@ -123,10 +125,10 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
     const task = Number(get('assignmentSelect').value);
     const nodes = [...parts.values()];
     const checks = [];
-    function check(ok, good, fix) { checks.push({ok, text: ok ? good : fix}); }
-    check(parts.has('uno'), 'Uno добавлена.', 'Добавь плату Uno из библиотеки компонентов.');
+    function check(ok, good, fix, kind = 'program') { checks.push({ok, text: ok ? good : fix, kind}); }
+    check(parts.has('uno'), 'Uno добавлена.', 'Добавь плату Uno из библиотеки компонентов.', 'wiring');
     const leds = nodes.filter(node => node.dataset.type === 'led');
-    check(leds.some(node => connected(node, 'anode', 'cathode', 'd13')), 'Светодиод подключён к D13 и GND.', 'Подключи анод к D13, катод к GND у одного светодиодного модуля.');
+    check(leds.some(node => connected(node, 'anode', 'cathode', 'd13')), 'Светодиод подключён к D13 и GND.', 'Подключи анод к D13, катод к GND у одного светодиодного модуля.', 'wiring');
     check(blocks.length > 0, 'Программа содержит команды.', 'Добавь блоки во вкладке «Программа».');
     const released = evaluateAssignmentProgram(blocks, false);
     const held = evaluateAssignmentProgram(blocks, true);
@@ -139,7 +141,7 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
         check(lit >= 0 && dark > lit, 'Есть паузы со включённым и выключенным светом.', 'Добавь включение, паузу ≥ 200 мс, выключение и ещё паузу ≥ 200 мс.');
       }
       if (task === 2) {
-        check(nodes.some(node => node.dataset.type === 'key' && connected(node, 'signal', 'ground', 'd2')), 'Кнопка подключена к D2 и GND.', 'Подключи SIG кнопки к D2, её GND к GND Uno.');
+        check(nodes.some(node => node.dataset.type === 'key' && connected(node, 'signal', 'ground', 'd2')), 'Кнопка подключена к D2 и GND.', 'Подключи SIG кнопки к D2, её GND к GND Uno.', 'wiring');
         check(held.value && held.trace.some(event => event.kind === 'set' && event.value), 'При нажатии свет включается.', 'В ветке «То» включи D13.');
         check(!released.value && released.trace.some(event => event.kind === 'set' && !event.value), 'После отпускания свет выключается.', 'В ветке «Иначе» явно выключи D13.');
       }
@@ -157,7 +159,7 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
       check(!get('repeat').checked, 'Один проход программы.', 'Сними «Повторять цикл», чтобы серия не повторялась бесконечно.');
     }
     if (task === 4 && !released.error) {
-      check(leds.some(node => connected(node, 'anode', 'cathode', 'd8')), 'Второй светодиод подключён к D8 и GND.', 'Добавь второй светодиод: анод → D8, катод → GND.');
+      check(leds.some(node => connected(node, 'anode', 'cathode', 'd8')), 'Второй светодиод подключён к D8 и GND.', 'Добавь второй светодиод: анод → D8, катод → GND.', 'wiring');
       const first = released.trace.findIndex(e => e.kind === 'hold' && e.ms >= 200 && e.outputs.d13 && !e.outputs.d8);
       check(first >= 0 && released.trace.some((e, i) => i > first && e.kind === 'hold' && e.ms >= 200 && !e.outputs.d13 && e.outputs.d8),
         'Светодиоды горят по очереди.', 'Удерживай сначала только D13, затем только D8 минимум по 200 мс.');
@@ -167,7 +169,7 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
       const pin = task === 5 ? 'a0' : 'a1';
       const sensors = nodes.filter(node => ['potentiometer', 'lightSensor'].includes(node.dataset.type) && wires.get(pinOf(node, node.dataset.type === 'potentiometer' ? 'SIG' : 'AO')) === pin);
       check(sensors.length === 1 && sensors[0].dataset.type === type && connected(sensors[0], 'VCC', 'GND', 'vcc'),
-        'Датчик подключён к нужному входу и питанию 5 В.', `Подключи один ${task === 5 ? 'потенциометр (SIG)' : 'датчик света (AO)'} к ${pin.toUpperCase()}, VCC к 5V и GND к GND.`);
+        'Датчик подключён к нужному входу и питанию 5 В.', `Подключи один ${task === 5 ? 'потенциометр (SIG)' : 'датчик света (AO)'} к ${pin.toUpperCase()}, VCC к 5V и GND к GND.`, 'wiring');
       for (const value of task === 5 ? [0, 512, 513, 1023] : [0, 399, 400, 1023]) {
         const expected = task === 5 ? value > 512 : value < 400;
         const result = evaluateAssignmentProgram(blocks, false, {a0: 0, a1: 0, [pin]: value});
@@ -183,6 +185,44 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
     const list = document.createElement('ul');
     for (const item of checks) { const li = document.createElement('li'); li.className = item.ok ? 'check-pass' : 'check-fix'; li.textContent = (item.ok ? '✓ ' : '○ ') + item.text; list.append(li); }
     result.append(list);
+    if (passed) { hintLevel = 0; lastProblem = ''; }
+    else {
+      const problem = checks.find(item => !item.ok);
+      // A new problem starts with a small hint; repeated attempts reveal more help.
+      hintLevel = problem.text === lastProblem ? Math.min(3, hintLevel + 1) : 1;
+      lastProblem = problem.text;
+      const help = document.createElement('section');
+      help.className = 'assignment-help';
+      result.prepend(help);
+      function renderHelp() {
+        const guide = taskGuides[task];
+        help.replaceChildren();
+        const heading = document.createElement('h3'); heading.textContent = 'Разберёмся вместе'; help.append(heading);
+        const advice = document.createElement('p'); advice.textContent = `Начни с этого: ${problem.text}`; help.append(advice);
+        const note = document.createElement('p'); note.textContent = 'Останови симуляцию, исправь этот пункт и нажми «Проверить задание» ещё раз. Твоя работа сохранится.'; help.append(note);
+        if (hintLevel >= 2) {
+          const detail = document.createElement('p');
+          detail.textContent = problem.kind === 'wiring'
+            ? 'Слева показаны контакты Uno, справа — контакты модулей. Протяни каждый провод между соответствующими контактами. Ошибочный провод удали кликом.'
+            : `Команды выполняются сверху вниз. Проверь выбранный пин и вложенность: отступ означает ветку условия или тело цикла. ${guide.repeat ? 'Включи' : 'Выключи'} «Повторять цикл».`;
+          help.append(detail);
+          const visual = document.createElement('div');
+          visual.innerHTML = problem.kind === 'wiring' ? wireVisual([['D13','Светодиод · Анод'],['GND','Светодиод · Катод'], ...guide.wires]) : programVisual(guide.program);
+          help.append(visual);
+        }
+        if (hintLevel < 3) {
+          const more = document.createElement('button'); more.type = 'button'; more.textContent = hintLevel === 1 ? 'Не понятно — покажи пример' : 'Показать сборку блоков по шагам';
+          more.onclick = () => { hintLevel++; renderHelp(); }; help.append(more);
+        } else {
+          const play = document.createElement('button'); play.type = 'button'; play.textContent = 'Смотреть анимацию решения';
+          play.onclick = () => {
+            const start = get('assignmentBrief').querySelector('[data-solution="start"]');
+            start.click(); start.scrollIntoView({block: 'nearest'});
+          }; help.append(play);
+        }
+      }
+      renderHelp();
+    }
     get('nextAssignment').hidden = !passed || task === taskGuides.length - 1;
   };
 })();

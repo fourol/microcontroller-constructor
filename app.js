@@ -783,6 +783,37 @@ function handleDropIntoList(destList, destIndex, destParentBlockId = null) {
   }
 }
 
+// Explicit insertion targets remain stable while the pointer moves between blocks.
+function createInsertionZone(list, index, parentBlock) {
+  const zone = document.createElement('li');
+  zone.className = 'cb-insertion-zone';
+  zone.textContent = 'Вставить блок сюда';
+  function acceptsDrop() {
+    if (controller || !dragPayload) return false;
+    if (dragPayload.source === 'existing' && parentBlock) {
+      const source = findBlockLocation(blocks, dragPayload.blockId);
+      if (source && isBlockDescendant(source.block, parentBlock.id)) return false;
+    }
+    return true;
+  }
+  zone.addEventListener('dragover', event => {
+    if (!acceptsDrop()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearCbDragHighlights();
+    zone.classList.add('drag-over-insert');
+    event.dataTransfer.dropEffect = dragPayload.source === 'existing' ? 'move' : 'copy';
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over-insert'));
+  zone.addEventListener('drop', event => {
+    if (!acceptsDrop()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    handleDropIntoList(list, index, parentBlock?.id || null);
+  });
+  return zone;
+}
+
 function drawList(container, list, parentBlock = null) {
   container.blockList = list;
   const isRoot = parentBlock === null;
@@ -793,6 +824,7 @@ function drawList(container, list, parentBlock = null) {
   }
 
   list.forEach((block, index) => {
+    container.append(createInsertionZone(list, index, parentBlock));
     const meta = blockMeta[block.type];
     const isSnapped = block.id === lastSnappedId;
     const row = document.createElement('li');
@@ -1047,6 +1079,7 @@ function drawList(container, list, parentBlock = null) {
 
     container.append(row);
   });
+  container.append(createInsertionZone(list, list.length, parentBlock));
 }
 
 function renderProgram() {
@@ -1075,6 +1108,7 @@ board.addEventListener('drop', (event) => {
 });
 
 function clearCbDragHighlights() {
+  document.querySelectorAll('.drag-over-insert').forEach(el => el.classList.remove('drag-over-insert'));
   document.querySelectorAll('.cb-block.drag-over-top, .cb-block.drag-over-bottom').forEach((el) => {
     el.classList.remove('drag-over-top', 'drag-over-bottom');
   });
