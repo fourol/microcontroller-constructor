@@ -304,3 +304,22 @@ html[data-theme] .specialty-badge { margin-top: 4px; padding: 3px 8px; font-size
 #specialtyDialog li { margin: 8px 0; line-height: 1.6; font-size: 15px; }
 .specialty-chain { padding: 14px; background: var(--tour-tip-bg); color: var(--wire-char); border: 1px solid var(--tour-tip-border); border-radius: 6px; font-weight: 650; text-align: center; }
 .specialty-intro { border-left: 3px solid var(--wire-char); padding-left: 12px; }
+
+#assignmentBrief .task-steps { padding-left: 24px; }
+#assignmentBrief .task-steps > li { padding: 8px 0 18px 4px; border-bottom: 1px solid var(--border-subtle); }
+#assignmentBrief .task-steps > li::marker { color: var(--wire-char); font-weight: 700; }
+#assignmentBrief .task-steps p { margin: 8px 0; }
+#assignmentBrief .task-steps ul { padding-left: 16px; font-size: 14px; line-height: 1.8; }
+#assignmentBrief details { margin-top: 12px; padding: 10px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 6px; }
+#assignmentBrief summary { cursor: pointer; color: var(--wire-char); font-size: 14px; font-weight: 600; }
+.task-wire-picture { width: 100%; height: auto; margin: 12px 0; }
+.task-wire-picture rect { fill: var(--bg-deep); stroke: var(--border-node); }
+.task-wire-picture text { fill: var(--text); font: 13px sans-serif; }
+.task-wire-picture circle { fill: var(--wire-char); }
+.task-program-picture { margin: 14px 0; padding: 8px; background: var(--bg-deep); border-radius: 6px; }
+.task-demo-block { padding: 9px; color: white; font-size: 14px; font-weight: 600; border-radius: 4px; margin: 3px 0; background: #0369a1; }
+.task-demo-block.wait { background: #a75400; }
+.task-demo-block.loop { background: #946200; }
+.task-demo-block.if { background: #237b36; }
+.task-demo-block.low { background: #305fb1; }
+.task-demo-block.nested { margin-left: 16px; border-left: 3px solid #f0a000; }

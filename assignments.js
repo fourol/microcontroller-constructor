@@ -35,26 +35,49 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
 }
 (() => {
   const get = id => document.getElementById(id);
-  const briefs = [
-    '<h3>Зажги светодиод</h3><p>Добавь Uno и светодиодный модуль. Соедини D13 с анодом, GND с катодом этого же модуля. Собери программу, после которой светодиод остаётся включённым.</p><p><b>Подсказка:</b> достаточно блока «Включить D13».</p>',
-    '<h3>Мигающий маячок</h3><p>Используй ту же схему. Светодиод должен включаться минимум на 200 мс, затем выключаться минимум на 200 мс. Включи «Повторять цикл».</p><p><b>Подсказка:</b> включить → ждать 500 → выключить → ждать 500.</p>',
-    '<h3>Свет по кнопке</h3><p>Сохрани подключение светодиода. Добавь кнопку: SIG → D2, GND → GND Uno. При нажатии свет должен включаться, без нажатия — выключаться. Включи «Повторять цикл».</p><p><b>Подсказка:</b> условие с включением в «То» и выключением в «Иначе».</p>'
+  const taskGuides = [
+    {title:'Зажги светодиод', goal:'Собери простое устройство с программным управлением.', parts:'Uno и один светодиод', wires:[], program:['Включить D13'], repeat:true, observe:'Светодиод должен загореться. Команда HIGH подаёт высокий уровень на выбранный выход.'},
+    {title:'Мигающий маячок', goal:'Научись управлять временем работы устройства.', parts:'Uno и один светодиод', wires:[], program:['Включить D13','Ждать 500 мс','Выключить D13','Ждать 500 мс'], repeat:true, observe:'Свет должен загораться и гаснуть каждые полсекунды. Без пауз переключение слишком быстрое для глаза.'},
+    {title:'Свет по кнопке', goal:'Научись принимать решение по входному сигналу.', parts:'Uno, один светодиод и кнопку', wires:[['D2','Кнопка · SIG'],['GND','Кнопка · GND']], program:['Если кнопка D2 нажата','  То: Включить D13','  Иначе: Выключить D13'], repeat:true, observe:'Вернись на схему и удерживай кнопку. При нажатии свет горит, после отпускания гаснет.'},
+    {title:'Три вспышки', goal:'Повтори группу команд заданное число раз.', parts:'Uno и один светодиод', wires:[], program:['Повторить 3 раза','  Включить D13','  Ждать 300 мс','  Выключить D13','  Ждать 300 мс'], repeat:false, observe:'Сосчитай три вспышки. После серии свет должен погаснуть. Повторение всей программы должно быть выключено.'},
+    {title:'Два маячка', goal:'Управляй двумя независимыми выходами.', parts:'Uno и два светодиода', wires:[['D8','Светодиод 2 · Анод'],['GND','Светодиод 2 · Катод']], program:['Выключить D8','Включить D13','Ждать 500 мс','Выключить D13','Включить D8','Ждать 500 мс'], repeat:true, observe:'Светодиоды должны загораться по очереди. В каждом блоке проверь выбранный пин: D13 или D8.'},
+    {title:'Потенциометр-переключатель', goal:'Преврати положение ручки в команду устройству.', parts:'Uno, светодиод и потенциометр', wires:[['5V','Потенциометр · VCC'],['GND','Потенциометр · GND'],['A0','Потенциометр · SIG']], program:['Если A0 > 512','  То: Включить D13','  Иначе: Выключить D13'], repeat:true, analog:true, observe:'Двигай ползунок потенциометра: ниже половины свет погашен, выше — включён. Порог 512 — примерно середина шкалы АЦП 0–1023.'},
+    {title:'Автоматический ночник', goal:'Создай систему, которая реагирует на окружающую среду.', parts:'Uno, светодиод и датчик освещённости', wires:[['5V','Датчик света · VCC'],['GND','Датчик света · GND'],['A1','Датчик света · AO']], program:['Если A1 < 400','  То: Включить D13','  Иначе: Выключить D13'], repeat:true, analog:true, observe:'Уменьши освещённость ползунком: при показании ниже 400 свет включится. При 400 и выше — погаснет. Здесь меньшее число означает более тёмную среду.'}
   ];
-  briefs.push(
-    '<h3>Три вспышки · 3 минуты</h3><p>Светодиод на D13 должен мигнуть ровно три раза и погаснуть. Каждое включение и выключение — минимум 200 мс. Сними «Повторять цикл».</p><p><b>Подсказка:</b> «Повторить 3 раза», внутри включить D13, ждать 300, выключить D13, ждать 300.</p>',
-    '<h3>Два маячка · 4 минуты</h3><p>Подключи два светодиода: аноды к D13 и D8, катоды к GND. Они должны загораться по очереди: первый горит, второй погашен, затем наоборот. Каждое состояние удерживай минимум 200 мс. Включи повторение.</p><p><b>Подсказка:</b> в блоках выбирай пин; перед включением следующего светодиода выключай предыдущий.</p>',
-    '<h3>Потенциометр-переключатель · 4 минуты</h3><p>Потенциометр: VCC → 5V, GND → GND, SIG → A0. Светодиод: D13 и GND. При A0 > 512 включай свет, иначе выключай. Включи повторение.</p><p><b>Подсказка:</b> внутри блока «Если» выбери «Аналоговый вход». Проверка подставляет несколько значений, независимо от положения ползунка.</p>',
-    '<h3>Автоматический ночник · 4 минуты</h3><p>Датчик света: VCC → 5V, GND → GND, AO → A1. Светодиод: D13 и GND. При A1 < 400 свет должен гореть, при 400 и выше — гаснуть. Включи повторение.</p><p><b>Подсказка:</b> в этой модели меньшее показание датчика означает меньшую освещённость.</p>'
-  );
+  function escapeTaskText(text) { return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+  function wireVisual(pairs) {
+    const height = 42 + pairs.length * 52;
+    return `<svg class="task-wire-picture" viewBox="0 0 360 ${height}" role="img" aria-label="Контакты Uno слева, контакты модулей справа. Каждая строка — отдельный провод."><text x="12" y="22">UNO</text><text x="150" y="22">КОМПОНЕНТЫ</text>${pairs.map(([from,to],i) => {
+      const y = 44 + i*52;
+      return `<g><rect x="5" y="${y}" width="68" height="34" rx="6"/><rect x="144" y="${y}" width="211" height="34" rx="6"/><path d="M73 ${y+17} H144" stroke="${from==='GND'?'#8793a6':from==='5V'?'#ec6559':'#38bdf8'}" stroke-width="3"/><circle cx="73" cy="${y+17}" r="4"/><circle cx="144" cy="${y+17}" r="4"/><text x="16" y="${y+22}">${from}</text><text x="153" y="${y+22}">${to}</text></g>`;
+    }).join('')}</svg>`;
+  }
+  function programVisual(commands) {
+    return `<div class="task-program-picture" aria-label="Пример порядка и вложенности блоков">${commands.map(command => {
+      const color = command.includes('Ждать') ? 'wait' : command.includes('Повторить') ? 'loop' : command.startsWith('Если') ? 'if' : command.includes('Выключить') ? 'low' : 'high';
+      return `<div class="task-demo-block ${color}${command.startsWith('  ') ? ' nested' : ''}">${escapeTaskText(command.trim())}</div>`;
+    }).join('')}</div>`;
+  }
+  function renderTaskGuide(task) {
+    const guide = taskGuides[task];
+    const pairs = [['D13','Светодиод · Анод'],['GND','Светодиод · Катод'], ...guide.wires];
+    return `<h3>${task+1}. ${guide.title}</h3><p>${guide.goal}</p><ol class="task-steps">
+      <li><b>Добавь компоненты</b><p>На схеме нужны ${guide.parts}. Если они уже есть, используй их — добавлять заново не нужно.</p><details><summary>Не понятно? Как добавить</summary><p>Нажми карточку компонента слева. Перемещай его за название. Если меняешь схему, сначала нажми «Стоп».</p></details></li>
+      <li><b>Соедини контакты</b><p>Зажми контакт Uno и протяни провод до контакта модуля. GND — общий минус, VCC — питание, SIG/AO — сигнал.</p><ul>${pairs.map(([a,b])=>`<li>${a} → ${b}</li>`).join('')}</ul><details><summary>Показать схему проводов</summary>${wireVisual(pairs)}<p>Каждая линия — отдельное соединение. Неверный провод можно удалить кликом.</p></details></li>
+      <li><b>Собери программу</b><p>Перейди во вкладку «Программа». Для начала новой последовательности нажми «Очистить блоки» — только если старая программа больше не нужна. Затем выбери «Корень».</p><p>${guide.analog ? 'Добавь «Если», внутри выбери «Аналоговый вход». Настрой вход, знак и порог по примеру ниже.' : task === 2 ? 'Добавь «Если», внутри выбери «Кнопка D2 нажата».' : task === 3 ? 'Добавь «Повторить» и задай 3. Все четыре команды помести внутрь цикла.' : 'Добавляй команды сверху вниз. В блоках включения и выключения выбирай нужный пин.'}</p><details><summary>Показать пример блоков</summary>${programVisual(guide.program)}<p>${[2,5,6].includes(task) ? 'Нажми «🎯 То» и добавь включение. Затем выбери «Иначе» и добавь выключение. Отступ показывает вложение.' : task===3 ? 'Выбери «🎯 В цикле», затем добавь команды. Отступ показывает, что они внутри цикла.' : 'Порядок важен. Перетаскивай команды за ⋮⋮. 500 мс — половина секунды.'}</p></details></li>
+      <li><b>Настрой повторение и запусти</b><p>${guide.repeat ? 'Включи' : 'Сними'} галочку «Повторять цикл». Нажми «Запустить» и вернись к схеме.</p><p>${guide.observe}</p></li>
+      <li><b>Проверь задание</b><p>Открой «Практикум» и нажми «Проверить задание». Исправь пункты с кружком и проверь снова. Для изменения блоков или проводов сначала останови симуляцию.</p></li>
+    </ol>`;
+  }
   ['Три вспышки', 'Два маячка', 'Потенциометр-переключатель', 'Автоматический ночник'].forEach((name, i) => {
     const option = document.createElement('option'); option.value = String(i + 3); option.textContent = `${i + 4}. ${name}`; get('assignmentSelect').append(option);
   });
-  function refresh() { get('assignmentBrief').innerHTML = briefs[Number(get('assignmentSelect').value)]; get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
+  function refresh() { get('assignmentBrief').innerHTML = renderTaskGuide(Number(get('assignmentSelect').value)); get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
   get('assignmentWork').onclick = () => get('viewProgram').click();
   get('viewGuide').addEventListener('click', refresh);
   refresh();
   get('assignmentSelect').onchange = refresh;
-  get('nextAssignment').onclick = () => { get('assignmentSelect').value = String(Math.min(briefs.length - 1, Number(get('assignmentSelect').value) + 1)); refresh(); };
+  get('nextAssignment').onclick = () => { get('assignmentSelect').value = String(Math.min(taskGuides.length - 1, Number(get('assignmentSelect').value) + 1)); refresh(); };
   get('checkAssignment').onclick = () => {
     const task = Number(get('assignmentSelect').value);
     const nodes = [...parts.values()];
@@ -119,6 +142,6 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
     const list = document.createElement('ul');
     for (const item of checks) { const li = document.createElement('li'); li.className = item.ok ? 'check-pass' : 'check-fix'; li.textContent = (item.ok ? '✓ ' : '○ ') + item.text; list.append(li); }
     result.append(list);
-    get('nextAssignment').hidden = !passed || task === briefs.length - 1;
+    get('nextAssignment').hidden = !passed || task === taskGuides.length - 1;
   };
 })();
