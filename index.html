@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>КС54 · Конструктор микроконтроллеров</title>
+  <title>КС54 · 09.02.08 · Интеллектуальные интегрированные системы</title>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="reference-theme.css">
@@ -16,8 +16,8 @@
     <div class="brand">
       <img src="logo.png" alt="КС54">
       <div>
-        <strong>Конструктор микроконтроллеров</strong>
-        <small>КС54 · Мастерская ИС</small>
+        <strong>Интеллектуальные интегрированные системы</strong>
+        <button id="openSpecialty" class="specialty-badge" type="button">09.02.08 · КС54 · О специальности</button>
       </div>
     </div>
     <nav class="editor-tabs" aria-label="Раздел редактора"><button id="viewCircuit" aria-pressed="true">Схема</button><button id="viewProgram" aria-pressed="false">Программа</button></nav>
@@ -119,8 +119,9 @@
     </div>
 
 <aside class="guide assignments-panel" id="assignmentsPanel" aria-labelledby="assignmentsTitle">
-  <div class="learn-head"><h2 id="assignmentsTitle">Практикум · первые шаги</h2></div>
+  <div class="learn-head"><h2 id="assignmentsTitle">Практикум · 09.02.08</h2></div>
   <div class="learn-content">
+    <p class="specialty-intro"><b>Попробуй себя в автоматизации.</b> Подключи датчик, собери алгоритм и проверь реакцию устройства — от простой схемы к умной системе.</p>
     <label for="assignmentSelect">Выбери задание</label>
     <select id="assignmentSelect"><option value="0">1. Зажги светодиод</option><option value="1">2. Мигающий маячок</option><option value="2">3. Свет по кнопке</option></select>
     <article id="assignmentBrief"></article>
@@ -145,5 +146,16 @@
     <div class="learn-footer"><button id="prevTour">Назад</button><button id="nextTour">Далее</button></div>
   </section>
 
+<dialog id="specialtyDialog" aria-labelledby="specialtyTitle">
+  <div class="learn-head"><div><span class="specialty-code">СПЕЦИАЛЬНОСТЬ 09.02.08</span><h2 id="specialtyTitle">Интеллектуальные интегрированные системы</h2></div><button id="closeSpecialty" type="button" aria-label="Закрыть сведения о специальности">×</button></div>
+  <div class="learn-content">
+    <article><h3>От датчика к действию</h3><p>Этот практикум знакомит с частью специальности: подключением компонентов, разработкой алгоритмов для микроконтроллеров и проверкой работы автоматизированных устройств.</p><div class="specialty-chain">Датчик → Программа → Устройство</div></article>
+    <article><h3>Что попробуешь здесь</h3><ul><li><b>Схемы и интерфейсы:</b> подключишь входы и выходы Uno.</li><li><b>Программирование:</b> соберёшь условия и циклы из блоков.</li><li><b>Автоматизацию:</b> создашь ночник, реагирующий на освещённость.</li><li><b>Тестирование:</b> проверишь соединения и реакцию программы на разные показания датчика.</li></ul></article>
+    <article><h3>Чему учат по специальности</h3><p>По предоставленному буклету: разрабатывать интерфейсы для микроконтроллеров, проектировать умные интерфейсы, тестировать ПО, внедрять новые функции в ПО для умных систем, создавать умные системы и работать с системами биологической обратной связи.</p></article>
+    <article><h3>Профессиональные направления</h3><ul><li>Специалист по установке систем автоматизации.</li><li>Разработчик интеллектуальных систем.</li><li>Техник-программист робототехнических систем.</li></ul></article>
+    <article><h3>Обучение в КС54</h3><p><b>После 9 класса:</b> 2 года 10 месяцев.</p><p><b>Площадка:</b> «Таганское — 1».<br>Москва, улица Б. Каменщики, дом 7.<br>Метро «Таганская», «Марксистская».</p><p>Код, название, срок и место обучения указаны по предоставленному буклету. Условия приёма уточняйте у приёмной комиссии.</p></article>
+  </div>
+  <div class="learn-footer"><button id="specialtyPractice" type="button">Попробовать задания</button></div>
+</dialog>
 </body>
 </html>

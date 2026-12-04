@@ -293,3 +293,14 @@ html .assignments-panel { padding: 0; }
 }
 
 html[data-theme] .header-actions #viewGuide[aria-pressed="true"] { background: var(--chip-hover-bg); color: var(--wire-char); border-color: var(--wire-char); }
+
+html[data-theme] .specialty-badge { margin-top: 4px; padding: 3px 8px; font-size: 13px; font-family: monospace; background: var(--bg-deep); border: 1px solid var(--border-subtle); color: var(--wire-char); border-radius: 5px; }
+.brand { min-width: 0; }
+.brand > div { max-width: 410px; }
+.specialty-code { display: block; color: var(--wire-char); font: 700 14px monospace; margin-bottom: 8px; }
+#specialtyDialog { width: min(760px, calc(100vw - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-node); border-radius: 12px; background: var(--bg-panel); color: var(--text); box-shadow: var(--shadow-modal); }
+#specialtyDialog[open] { display: flex; flex-direction: column; }
+#specialtyDialog::backdrop { background: var(--tour-backdrop-bg); }
+#specialtyDialog li { margin: 8px 0; line-height: 1.6; font-size: 15px; }
+.specialty-chain { padding: 14px; background: var(--tour-tip-bg); color: var(--wire-char); border: 1px solid var(--tour-tip-border); border-radius: 6px; font-weight: 650; text-align: center; }
+.specialty-intro { border-left: 3px solid var(--wire-char); padding-left: 12px; }

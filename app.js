@@ -1461,3 +1461,10 @@ function restoreProgram() {
 }
 window.addEventListener('pagehide', saveProgram);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgram(); });
+
+byId('openSpecialty').addEventListener('click', () => byId('specialtyDialog').showModal());
+byId('closeSpecialty').addEventListener('click', () => byId('specialtyDialog').close());
+byId('specialtyPractice').addEventListener('click', () => {
+  byId('specialtyDialog').close();
+  byId('viewGuide').click();
+});
