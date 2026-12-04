@@ -1269,13 +1269,20 @@ for (const [key, meta] of Object.entries(blockMeta)) {
 renderProgram();
 
 // Workspace views preserve the circuit and program while switching panels.
-for (const [id, view] of [['viewCircuit', 'circuit'], ['viewProgram', 'program'], ['viewGuide', 'guide']]) {
+for (const [id, view] of [['viewCircuit', 'circuit'], ['viewProgram', 'program']]) {
   byId(id).addEventListener('click', () => {
     document.body.dataset.view = view;
-    document.querySelectorAll('.editor-tabs button, #viewGuide').forEach(button => button.setAttribute('aria-pressed', String(button.id === id)));
+    document.querySelectorAll('.editor-tabs button').forEach(button => button.setAttribute('aria-pressed', String(button.id === id)));
     requestAnimationFrame(drawWires);
   });
 }
+function setPracticeOpen(open) {
+  document.body.classList.toggle('practice-open', open);
+  byId('viewGuide').setAttribute('aria-pressed', String(open));
+  requestAnimationFrame(drawWires);
+}
+byId('viewGuide').addEventListener('click', () => setPracticeOpen(!document.body.classList.contains('practice-open')));
+byId('closePractice').addEventListener('click', () => setPracticeOpen(false));
 byId('partSearch').addEventListener('input', event => {
   const query = event.target.value.trim().toLocaleLowerCase('ru');
   const buttons = [...byId('parts').children];
@@ -1466,5 +1473,5 @@ byId('openSpecialty').addEventListener('click', () => byId('specialtyDialog').sh
 byId('closeSpecialty').addEventListener('click', () => byId('specialtyDialog').close());
 byId('specialtyPractice').addEventListener('click', () => {
   byId('specialtyDialog').close();
-  byId('viewGuide').click();
+  setPracticeOpen(true);
 });

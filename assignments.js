@@ -67,14 +67,55 @@ function evaluateAssignmentProgram(list, buttonPressed, analogInputs = {a0: 0, a
       <li><b>Собери программу</b><p>Перейди во вкладку «Программа». Для начала новой последовательности нажми «Очистить блоки» — только если старая программа больше не нужна. Затем выбери «Корень».</p><p>${guide.analog ? 'Добавь «Если», внутри выбери «Аналоговый вход». Настрой вход, знак и порог по примеру ниже.' : task === 2 ? 'Добавь «Если», внутри выбери «Кнопка D2 нажата».' : task === 3 ? 'Добавь «Повторить» и задай 3. Все четыре команды помести внутрь цикла.' : 'Добавляй команды сверху вниз. В блоках включения и выключения выбирай нужный пин.'}</p><details><summary>Показать пример блоков</summary>${programVisual(guide.program)}<p>${[2,5,6].includes(task) ? 'Нажми «🎯 То» и добавь включение. Затем выбери «Иначе» и добавь выключение. Отступ показывает вложение.' : task===3 ? 'Выбери «🎯 В цикле», затем добавь команды. Отступ показывает, что они внутри цикла.' : 'Порядок важен. Перетаскивай команды за ⋮⋮. 500 мс — половина секунды.'}</p></details></li>
       <li><b>Настрой повторение и запусти</b><p>${guide.repeat ? 'Включи' : 'Сними'} галочку «Повторять цикл». Нажми «Запустить» и вернись к схеме.</p><p>${guide.observe}</p></li>
       <li><b>Проверь задание</b><p>Открой «Практикум» и нажми «Проверить задание». Исправь пункты с кружком и проверь снова. Для изменения блоков или проводов сначала останови симуляцию.</p></li>
-    </ol>`;
+    </ol><section class="task-solution"><h4>Не получается собрать блоки?</h4><p>Посмотри, как собрать решение по шагам. Показ не изменяет твою программу.</p><button type="button" data-solution="start">▶ Показать сборку решения</button><div class="solution-player" hidden><p class="solution-caption" aria-live="polite"></p><div class="solution-stage"></div><div class="solution-controls"><button type="button" data-solution="pause">Пауза</button><button type="button" data-solution="next">Следующий шаг</button><button type="button" data-solution="restart">Сначала</button></div></div></section>`;
   }
   ['Три вспышки', 'Два маячка', 'Потенциометр-переключатель', 'Автоматический ночник'].forEach((name, i) => {
     const option = document.createElement('option'); option.value = String(i + 3); option.textContent = `${i + 4}. ${name}`; get('assignmentSelect').append(option);
   });
-  function refresh() { get('assignmentBrief').innerHTML = renderTaskGuide(Number(get('assignmentSelect').value)); get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
+  let solutionTimer = null;
+  let solutionStep = 0;
+  let solutionPlaying = false;
+  function stopSolution() { clearTimeout(solutionTimer); solutionTimer = null; solutionPlaying = false; }
+  function showSolutionStep() {
+    const guide = taskGuides[Number(get('assignmentSelect').value)];
+    const player = get('assignmentBrief').querySelector('.solution-player');
+    const stage = player.querySelector('.solution-stage');
+    player.hidden = false;
+    stage.innerHTML = programVisual(guide.program.slice(0, solutionStep));
+    stage.querySelector('.task-demo-block:last-child')?.classList.add('solution-arriving');
+    const command = guide.program[solutionStep - 1] || '';
+    const where = command.includes('Иначе:') ? 'Выбери ветку «Иначе» и добавь выключение.' : command.includes('То:') ? 'Выбери ветку «То» и добавь включение.' : command.startsWith('  ') ? 'Добавь команду внутрь цикла, выбрав «В цикле».' : 'Добавь блок в основную последовательность («Корень»).';
+    player.querySelector('.solution-caption').textContent = solutionStep <= guide.program.length ? `Шаг ${solutionStep} из ${guide.program.length + 1}. ${command.trim()}. ${where}` : `Готово! ${guide.repeat ? 'Включи' : 'Выключи'} «Повторять цикл», затем запусти программу. Повтори сборку на своём холсте.`;
+    const done = solutionStep > guide.program.length;
+    if (done) stopSolution();
+    player.querySelector('[data-solution="pause"]').textContent = solutionPlaying ? 'Пауза' : 'Продолжить';
+    player.querySelector('[data-solution="pause"]').disabled = done;
+    player.querySelector('[data-solution="next"]').disabled = done;
+    if (solutionPlaying) solutionTimer = setTimeout(() => { solutionStep++; showSolutionStep(); }, 2400);
+  }
+  get('assignmentBrief').addEventListener('click', event => {
+    const action = event.target.closest('[data-solution]')?.dataset.solution;
+    if (!action) return;
+    const wasPlaying = solutionPlaying;
+    stopSolution();
+    if (action === 'start' || action === 'restart') {
+      solutionStep = 1;
+      solutionPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } else if (action === 'pause') solutionPlaying = !wasPlaying;
+    else if (action === 'next') solutionStep++;
+    showSolutionStep();
+  });
+  function pauseHiddenSolution() {
+    if (!solutionPlaying || (!document.hidden && document.body.classList.contains('practice-open'))) return;
+    stopSolution();
+    const button = get('assignmentBrief').querySelector('[data-solution="pause"]');
+    if (button) button.textContent = 'Продолжить';
+  }
+  document.addEventListener('visibilitychange', pauseHiddenSolution);
+  new MutationObserver(pauseHiddenSolution).observe(document.body, {attributes:true, attributeFilter:['class']});
+  function refresh() { stopSolution(); get('assignmentBrief').innerHTML = renderTaskGuide(Number(get('assignmentSelect').value)); get('assignmentResults').replaceChildren(); get('nextAssignment').hidden = true; }
   get('assignmentWork').onclick = () => get('viewProgram').click();
-  get('viewGuide').addEventListener('click', refresh);
+
   refresh();
   get('assignmentSelect').onchange = refresh;
   get('nextAssignment').onclick = () => { get('assignmentSelect').value = String(Math.min(taskGuides.length - 1, Number(get('assignmentSelect').value) + 1)); refresh(); };

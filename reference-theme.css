@@ -323,3 +323,23 @@ html[data-theme] .specialty-badge { margin-top: 4px; padding: 3px 8px; font-size
 .task-demo-block.if { background: #237b36; }
 .task-demo-block.low { background: #305fb1; }
 .task-demo-block.nested { margin-left: 16px; border-left: 3px solid #f0a000; }
+body.practice-open main { grid-template-columns: 220px minmax(0, 1fr) 390px; }
+body.practice-open aside.assignments-panel { display: block; position: static; width: auto; overflow-y: auto; grid-column: auto; }
+body.practice-open[data-view="program"] main { grid-template-columns: 260px minmax(0, 1fr) 390px; }
+.task-solution { margin-top: 20px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+.task-solution h4 { margin: 0; }
+.task-solution button { background: var(--bg-node); color: var(--text); border-color: var(--border-node); font-size: 14px; }
+.solution-stage { min-height: 100px; overflow: hidden; }
+.solution-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.solution-arriving { animation: solution-drop .65s ease-out both; }
+@keyframes solution-drop { from { opacity: 0; transform: translate(-40px,-14px) scale(.93); } to { opacity: 1; transform: translate(0,0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .solution-arriving { animation: none; } }
+@media (max-width: 1150px) {
+  body.practice-open main, body.practice-open[data-view="program"] main { grid-template-columns: 190px minmax(0, 1fr); overflow-y: auto; }
+  body.practice-open aside.assignments-panel { grid-column: 1 / -1; max-height: 65vh; }
+  body.practice-open .work { min-height: 580px; }
+}
+@media (max-width: 600px) {
+  body.practice-open main, body.practice-open[data-view="program"] main { display: block; overflow-y: auto; }
+  body.practice-open aside.assignments-panel { max-height: none; }
+}
