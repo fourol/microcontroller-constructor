@@ -349,24 +349,33 @@ body.practice-open[data-view="program"] main { grid-template-columns: 260px minm
 .assignment-help p { line-height: 1.6; }
 .assignment-help button { white-space: normal; background: var(--bg-node); color: var(--text); border-color: var(--border-node); }
 
-/* Large, stable targets appear in every populated branch during block dragging. */
+/* Only the hovered insertion gap expands while dragging a block. */
 .cb-insertion-zone { display: none; }
 .cb-drag-active .cb-insertion-zone {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  height: 14px;
+  min-height: 14px;
+  overflow: hidden;
   flex-shrink: 0;
   box-sizing: border-box;
-  margin: 4px 0;
-  border: 2px dashed var(--border-node);
+  margin: 0;
+  border: 2px dashed transparent;
   border-radius: 6px;
   background: var(--bg-panel);
-  color: var(--text-dim);
+  color: transparent;
   font-size: 13px;
+  white-space: nowrap;
+  transition: height 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .cb-drag-active .cb-insertion-zone.drag-over-insert {
+  height: 44px;
   border-color: var(--wire-char);
   background: var(--chip-hover-bg);
   color: var(--wire-char);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-drag-active .cb-insertion-zone { transition: none; }
 }
